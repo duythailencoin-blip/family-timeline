@@ -1,0 +1,1439 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Family Timeline - Dòng Thời Gian Gia Đình</title>
+    
+    <!-- Bootstrap 5 -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- Font Awesome Icons -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    
+    <!-- AOS - Animate On Scroll -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.css" rel="stylesheet">
+    
+    <!-- CryptoJS for Encryption -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.1.1/crypto-js.min.js"></script>
+    
+    <!-- Firebase SDK Compat Version (No Module Syntax) -->
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-storage-compat.js"></script>
+    
+    <style>
+        :root {
+            --primary-color: #667eea;
+            --secondary-color: #764ba2;
+            --accent-color: #f093fb;
+            --text-dark: #2c3e50;
+            --text-light: #666;
+            --bg-light: #f8f9fa;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: var(--text-dark);
+        }
+
+        /* ============ LOGIN PAGE ============ */
+        .login-container {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .login-wrapper {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+            max-width: 900px;
+            width: 100%;
+        }
+
+        .login-left {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 60px 40px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+        }
+
+        .login-left-icon {
+            font-size: 80px;
+            margin-bottom: 30px;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+        }
+
+        .login-left h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 20px;
+        }
+
+        .login-left p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+            line-height: 1.8;
+        }
+
+        .login-left .badge {
+            background: rgba(255, 255, 255, 0.3);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            margin-top: 20px;
+            display: inline-block;
+        }
+
+        .login-right {
+            padding: 60px 40px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .login-right h2 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+            color: var(--text-dark);
+        }
+
+        .login-right-subtitle {
+            color: var(--text-light);
+            margin-bottom: 30px;
+            font-size: 0.95rem;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--text-dark);
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .form-group input::placeholder {
+            color: #ccc;
+        }
+
+        .login-btn {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            padding: 13px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .login-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.3);
+            color: white;
+        }
+
+        .login-btn:active {
+            transform: translateY(0);
+        }
+
+        .login-btn:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+        }
+
+        .forgot-link {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .forgot-link a {
+            color: var(--primary-color);
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .forgot-link a:hover {
+            text-decoration: underline;
+        }
+
+        .alert-login {
+            padding: 14px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: none;
+            border-left: 4px solid;
+            animation: slideDown 0.3s ease;
+        }
+
+        .alert-login.show {
+            display: block;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border-left-color: #28a745;
+        }
+
+        .alert-error {
+            background: #f8d7da;
+            color: #721c24;
+            border-left-color: #dc3545;
+        }
+
+        .alert-info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border-left-color: #17a2b8;
+        }
+
+        .alert-warning {
+            background: #fff3cd;
+            color: #856404;
+            border-left-color: #ffc107;
+        }
+
+        .demo-accounts {
+            background: #f8f9ff;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+            border-left: 4px solid var(--primary-color);
+        }
+
+        .demo-accounts h4 {
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: var(--text-dark);
+            margin-bottom: 10px;
+        }
+
+        .demo-account {
+            background: white;
+            padding: 10px;
+            border-radius: 6px;
+            margin-bottom: 8px;
+            font-size: 0.85rem;
+        }
+
+        .demo-account:last-child {
+            margin-bottom: 0;
+        }
+
+        .demo-account strong {
+            color: var(--primary-color);
+            display: block;
+            margin-bottom: 3px;
+        }
+
+        .spinner-border {
+            width: 1rem;
+            height: 1rem;
+        }
+
+        .config-status {
+            font-size: 0.85rem;
+            color: var(--primary-color);
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid #e0e0e0;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .config-status i {
+            font-size: 1rem;
+        }
+
+        @media (max-width: 768px) {
+            .login-wrapper {
+                grid-template-columns: 1fr;
+            }
+
+            .login-left {
+                padding: 40px 30px;
+                order: 2;
+            }
+
+            .login-right {
+                padding: 40px 30px;
+                order: 1;
+            }
+
+            .login-left h1 {
+                font-size: 1.8rem;
+            }
+
+            .login-left-icon {
+                font-size: 60px;
+                margin-bottom: 20px;
+            }
+
+            .login-right h2 {
+                font-size: 1.5rem;
+            }
+
+            .demo-accounts {
+                font-size: 0.8rem;
+            }
+        }
+
+        /* ============ TIMELINE PAGE ============ */
+        .timeline-body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding-top: 60px;
+        }
+
+        /* Navbar */
+        .navbar {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            padding: 1rem 2rem;
+        }
+
+        .navbar-brand {
+            font-size: 1.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .user-profile-btn {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .user-profile-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+            color: white;
+        }
+
+        .avatar-circle {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--primary-color);
+            font-weight: 700;
+            font-size: 0.9rem;
+        }
+
+        /* Header */
+        .header-section {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            color: white;
+            padding: 80px 20px;
+            text-align: center;
+            margin-bottom: 50px;
+        }
+
+        .header-section h1 {
+            font-size: 3rem;
+            font-weight: 700;
+            margin-bottom: 15px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        .header-section p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            margin-bottom: 0;
+        }
+
+        /* Main Container */
+        .main-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* Upload Card */
+        .upload-card {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            padding: 40px;
+            margin-bottom: 50px;
+            border-left: 5px solid var(--primary-color);
+        }
+
+        .upload-card h2 {
+            color: var(--text-dark);
+            font-weight: 700;
+            margin-bottom: 30px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .upload-card h2 i {
+            color: var(--primary-color);
+            font-size: 1.5rem;
+        }
+
+        .form-label {
+            color: var(--text-dark);
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        .form-control, .form-select {
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 12px 15px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .form-control:focus, .form-select:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.15);
+        }
+
+        /* File Upload */
+        .file-upload-area {
+            border: 2px dashed var(--primary-color);
+            border-radius: 10px;
+            padding: 40px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: #f8f9ff;
+        }
+
+        .file-upload-area:hover {
+            background: #f0f3ff;
+            border-color: var(--secondary-color);
+            transform: translateY(-2px);
+        }
+
+        .file-upload-area.dragover {
+            background: #e8ebff;
+            border-color: var(--secondary-color);
+        }
+
+        .file-upload-area i {
+            font-size: 3rem;
+            color: var(--primary-color);
+            margin-bottom: 15px;
+        }
+
+        .file-upload-area p {
+            margin: 0;
+            color: var(--text-light);
+        }
+
+        .file-name {
+            margin-top: 10px;
+            color: var(--primary-color);
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+
+        /* Buttons */
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            border: none;
+            border-radius: 8px;
+            padding: 12px 30px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.3);
+            color: white;
+        }
+
+        .btn-primary:active {
+            transform: translateY(0);
+        }
+
+        /* Timeline */
+        .timeline {
+            position: relative;
+            padding: 20px 0;
+        }
+
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 4px;
+            height: 100%;
+            background: linear-gradient(to bottom, var(--primary-color), var(--secondary-color), var(--accent-color));
+        }
+
+        .timeline-item {
+            margin-bottom: 50px;
+            position: relative;
+        }
+
+        .timeline-item:nth-child(odd) .timeline-content {
+            margin-left: 0;
+            margin-right: 52%;
+            text-align: right;
+        }
+
+        .timeline-item:nth-child(even) .timeline-content {
+            margin-left: 52%;
+            margin-right: 0;
+            text-align: left;
+        }
+
+        .timeline-marker {
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 20px;
+            height: 20px;
+            background: white;
+            border: 4px solid var(--primary-color);
+            border-radius: 50%;
+            top: 30px;
+            z-index: 2;
+            transition: all 0.3s ease;
+        }
+
+        .timeline-item:hover .timeline-marker {
+            width: 28px;
+            height: 28px;
+            top: 26px;
+            box-shadow: 0 0 0 8px rgba(102, 126, 234, 0.1);
+        }
+
+        .timeline-content {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
+            border-left: 4px solid var(--primary-color);
+            transition: all 0.3s ease;
+        }
+
+        .timeline-item:nth-child(even) .timeline-content {
+            border-left: none;
+            border-right: 4px solid var(--secondary-color);
+        }
+
+        .timeline-content:hover {
+            box-shadow: 0 10px 35px rgba(0, 0, 0, 0.12);
+            transform: translateY(-5px);
+        }
+
+        .timeline-date {
+            color: var(--primary-color);
+            font-weight: 700;
+            font-size: 0.95rem;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .timeline-item:nth-child(even) .timeline-date {
+            color: var(--secondary-color);
+        }
+
+        .timeline-date i {
+            font-size: 1.1rem;
+        }
+
+        .timeline-title {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: var(--text-dark);
+            margin-bottom: 10px;
+        }
+
+        .timeline-description {
+            color: var(--text-light);
+            margin-bottom: 15px;
+            line-height: 1.6;
+            font-size: 0.95rem;
+        }
+
+        /* Media Gallery */
+        .media-gallery {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 12px;
+            margin-top: 15px;
+        }
+
+        .media-item {
+            position: relative;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            height: 200px;
+        }
+
+        .media-item:hover {
+            transform: scale(1.05);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+        }
+
+        .media-item img,
+        .media-item video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .media-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 2rem;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .media-item:hover .media-overlay {
+            opacity: 1;
+        }
+
+        /* Status Messages */
+        .alert {
+            border-radius: 8px;
+            border: none;
+            margin-bottom: 20px;
+            animation: slideDown 0.3s ease;
+        }
+
+        /* Filter Buttons */
+        .filter-section {
+            text-align: center;
+            margin: 40px 0;
+        }
+
+        .filter-btn {
+            margin: 5px;
+            border-radius: 20px;
+            padding: 8px 20px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            border: 2px solid var(--primary-color);
+            background: white;
+            color: var(--primary-color);
+            cursor: pointer;
+        }
+
+        .filter-btn:hover {
+            background: var(--primary-color);
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        .filter-btn.active {
+            background: var(--primary-color);
+            color: white;
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--text-light);
+        }
+
+        .empty-state i {
+            font-size: 4rem;
+            color: var(--primary-color);
+            margin-bottom: 20px;
+            opacity: 0.5;
+        }
+
+        .empty-state h3 {
+            color: var(--text-dark);
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        /* Delete Button */
+        .btn-delete {
+            background: #dc3545;
+            color: white;
+            padding: 6px 12px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            transition: all 0.3s;
+            margin-top: 10px;
+        }
+
+        .btn-delete:hover {
+            background: #c82333;
+            transform: translateY(-2px);
+        }
+
+        /* Modal */
+        .modal-content {
+            border: none;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+        }
+
+        .modal-header {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            border-radius: 15px 15px 0 0;
+            border: none;
+        }
+
+        .modal-header .btn-close {
+            filter: invert(1);
+        }
+
+        /* Footer */
+        footer {
+            background: rgba(0, 0, 0, 0.1);
+            color: white;
+            text-align: center;
+            padding: 30px;
+            margin-top: 50px;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .timeline::before {
+                left: 30px;
+            }
+
+            .timeline-item:nth-child(odd) .timeline-content,
+            .timeline-item:nth-child(even) .timeline-content {
+                margin-left: 80px;
+                margin-right: 0;
+                text-align: left;
+            }
+
+            .timeline-marker {
+                left: 30px;
+            }
+
+            .header-section h1 {
+                font-size: 2rem;
+            }
+
+            .upload-card {
+                padding: 25px;
+            }
+
+            .media-gallery {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .timeline-date {
+                font-size: 0.9rem;
+            }
+
+            .timeline-title {
+                font-size: 1.2rem;
+            }
+        }
+
+        /* Hidden Classes */
+        .hidden {
+            display: none !important;
+        }
+
+        .show {
+            display: block !important;
+        }
+    </style>
+</head>
+<body>
+    <!-- ============ LOGIN PAGE ============ -->
+    <div id="loginPage" class="login-container">
+        <div class="login-wrapper">
+            <div class="login-left">
+                <div class="login-left-icon">
+                    <i class="fas fa-heart"></i>
+                </div>
+                <h1>Family Timeline</h1>
+                <p>Lưu trữ những khoảnh khắc đáng nhớ cùng gia đình</p>
+                <span class="badge">
+                    <i class="fas fa-lock"></i> Bảo mật được mã hóa
+                </span>
+            </div>
+            
+            <div class="login-right">
+                <h2>Đăng Nhập</h2>
+                <p class="login-right-subtitle">Vào dòng thời gian gia đình của bạn</p>
+
+                <div class="alert-login" id="loginAlert"></div>
+                
+                <form id="loginForm">
+                    <div class="form-group">
+                        <label for="loginEmail">Email</label>
+                        <input type="email" id="loginEmail" placeholder="Nhập email" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="loginPassword">Mật khẩu</label>
+                        <input type="password" id="loginPassword" placeholder="Nhập mật khẩu" required>
+                    </div>
+                    <div class="forgot-link">
+                        <a href="#" onclick="resetPassword(event)">Quên mật khẩu?</a>
+                    </div>
+                    <button type="submit" class="login-btn" id="loginBtn">
+                        <i class="fas fa-sign-in-alt"></i> Đăng Nhập
+                    </button>
+                </form>
+
+                <div class="demo-accounts">
+                    <h4>📌 Tài Khoản Gia Đình</h4>
+                    <div class="demo-account">
+                        <strong>👨‍👩‍👧 Gia đình Nguyễn</strong>
+                        Email: family@example.com<br>
+                        Pass: 123456
+                    </div>
+                </div>
+
+                <div class="config-status" id="configStatus">
+                    <i class="fas fa-spinner" style="animation: spin 1s linear infinite;"></i>
+                    <span>Kiểm tra cấu hình...</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============ TIMELINE PAGE ============ -->
+    <div id="timelinePage" class="timeline-body hidden">
+        <!-- Navbar -->
+        <nav class="navbar navbar-expand-lg navbar-light fixed-top">
+            <div class="container-fluid">
+                <a class="navbar-brand" href="#">
+                    <i class="fas fa-history"></i> Family Timeline
+                </a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="collapse navbar-collapse" id="navbarNav">
+                    <ul class="navbar-nav ms-auto">
+                        <li class="nav-item">
+                            <a class="nav-link" href="#upload">Thêm sự kiện</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#timeline">Dòng thời gian</a>
+                        </li>
+                        <li class="nav-item">
+                            <button class="user-profile-btn" data-bs-toggle="modal" data-bs-target="#profileModal">
+                                <div class="avatar-circle" id="userAvatar">U</div>
+                                <span id="userName">User</span>
+                                <i class="fas fa-chevron-down"></i>
+                            </button>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Header -->
+        <div class="header-section">
+            <h1><i class="fas fa-images"></i> Dòng Thời Gian Gia Đình</h1>
+            <p id="familyTitle">Gia đình</p>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-container">
+            <!-- Status Messages -->
+            <div id="statusContainer"></div>
+
+            <!-- Upload Section -->
+            <div id="upload" class="upload-card">
+                <h2>
+                    <i class="fas fa-cloud-upload-alt"></i> Thêm Sự Kiện Mới
+                </h2>
+
+                <form id="uploadForm">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label" for="eventTitle">Tiêu đề sự kiện</label>
+                            <input type="text" class="form-control" id="eventTitle" placeholder="Ví dụ: Sinh nhật bà" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label" for="eventDate">Ngày tháng</label>
+                            <input type="date" class="form-control" id="eventDate" required>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label" for="eventDescription">Mô tả</label>
+                        <textarea class="form-control" id="eventDescription" rows="3" placeholder="Mô tả chi tiết sự kiện..."></textarea>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Tải lên ảnh/video</label>
+                        <div class="file-upload-area" id="fileUploadArea">
+                            <i class="fas fa-cloud-upload-alt"></i>
+                            <p>Kéo & thả ảnh/video hoặc nhấp để chọn</p>
+                            <input type="file" id="fileInput" accept="image/*,video/*" style="display: none;">
+                            <div class="file-name" id="fileName"></div>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-lg">
+                        <i class="fas fa-plus"></i> Thêm Sự Kiện
+                    </button>
+                </form>
+            </div>
+
+            <!-- Filter Section -->
+            <div class="filter-section">
+                <button class="filter-btn active" data-filter="all">
+                    <i class="fas fa-check-circle"></i> Tất cả
+                </button>
+                <button class="filter-btn" data-filter="image">
+                    <i class="fas fa-image"></i> Ảnh
+                </button>
+                <button class="filter-btn" data-filter="video">
+                    <i class="fas fa-video"></i> Video
+                </button>
+            </div>
+
+            <!-- Timeline Section -->
+            <div id="timeline" class="timeline">
+                <div class="empty-state">
+                    <i class="fas fa-inbox"></i>
+                    <h3>Chưa có sự kiện nào</h3>
+                    <p>Bắt đầu thêm sự kiện đầu tiên</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <footer>
+            <p>&copy; 2024 Family Timeline. Tạo ra với <i class="fas fa-heart" style="color: #ff6b6b;"></i> cho gia đình bạn</p>
+        </footer>
+    </div>
+
+    <!-- Profile Modal -->
+    <div class="modal fade" id="profileModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">
+                        <i class="fas fa-user"></i> Hồ Sơ Cá Nhân
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Tên</label>
+                        <input type="text" class="form-control" id="profileName" disabled>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Email</label>
+                        <input type="email" class="form-control" id="profileEmail" disabled>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Tên Gia Đình</label>
+                        <input type="text" class="form-control" id="profileFamilyName" disabled>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Ngày Tham Gia</label>
+                        <input type="text" class="form-control" id="profileCreatedDate" disabled>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-danger" onclick="logout()">
+                        <i class="fas fa-sign-out-alt"></i> Đăng Xuất
+                    </button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Image Lightbox Modal -->
+    <div class="modal fade" id="lightboxModal" tabindex="-1">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content" style="background: transparent; border: none; box-shadow: none;">
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                <div class="modal-body p-0">
+                    <img id="lightboxImage" src="" style="width: 100%; border-radius: 10px;">
+                    <video id="lightboxVideo" controls style="width: 100%; border-radius: 10px; display: none;">
+                        <source src="" type="video/mp4">
+                    </video>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- AOS JS -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.js"></script>
+
+    <script>
+        // ============ FIREBASE CONFIGURATION ============
+        
+        // ⚡ THAY ĐỔI CÁC GIỚI HẠN NÀY ⚡
+        const ENCRYPTION_KEY = "Ngayemradoi@bamethuongemvocung@#!";
+        
+        // Encrypted Firebase Config (Replace with your own encrypted config)
+        // To generate encrypted config, use the tool below
+        const ENCRYPTED_CONFIG = "U2FsdGVkX19AUp3Vt6nt0S+UUuwcPlGtWf3ZTWkmzM6BgkdHpo2yugoWD6XNderqPqxBQukkTFftMQgYPnfkXDCv82VAn+/qIRpldfbq0DVdX4Lcodz/cqd3bAlaanIfLWdBvim4jY6O1pR46f+na9QzP7rMGTbWKvySNLPwJtuWiYIr1WSw8yt3rtY6B7iMjugcL7SAG3LMnkLAS9XtUrkpY89KbbQGaBScorjC+BWuJJl/zQTS4tq1xR1k4I5v7ljy4CbcwE36JtOiG/nPlIqgiorTNb9aE7ga2tCktoZ+F+qTLhuFy4yIroz5bJbVR35JSXBsTAXE6AJvuwo/4YtX8pvXRTggyFcVo4dNuVGkAsm8Obs5Z/kBT7Kzyh9VBpublMKGd9qoioWNkR6IVXbLyEdRvkfT/LDFrhYSGJBhkMkj3vWe+u4RnxpL2YIVMTKfNJnUdeGNgSFoFA73mZj6acYpHET9PgcG49Jjgqrhtm7qgE02ZSgA/48KXFlBF7hazadpi8ij+xRH33B6cl3im1XG91V/90uts4Q2rdM="; // Your encrypted config here
+        
+        // ============ GLOBAL ============
+        let firebaseApp = null;
+        let auth = null;
+        let db = null;
+        let storage = null;
+        let currentUser = null;
+        let currentFilter = 'all';
+        let allEvents = [];
+
+        // Decrypt config
+        function getFirebaseConfig() {
+            try {
+                if (ENCRYPTED_CONFIG && ENCRYPTED_CONFIG !== "U2FsdGVkX1+...") {
+                    const decrypted = CryptoJS.AES.decrypt(ENCRYPTED_CONFIG, ENCRYPTION_KEY).toString(CryptoJS.enc.Utf8);
+                    return JSON.parse(decrypted);
+                }
+                return null;
+            } catch (error) {
+                console.error('Decryption error:', error);
+                return null;
+            }
+        }
+
+        // Init AOS
+        AOS.init({
+            duration: 800,
+            easing: 'ease-in-out',
+            once: true
+        });
+
+        // Initialize Firebase
+        function initializeFirebase() {
+            try {
+                // Check if firebase is available
+                if (typeof firebase === 'undefined') {
+                    updateConfigStatus(false, 'Firebase not loaded');
+                    return;
+                }
+
+                const config = getFirebaseConfig();
+                
+                if (!config) {
+                    updateConfigStatus(false, 'Config not configured');
+                    return;
+                }
+
+                if (!firebaseApp) {
+                    // Initialize Firebase
+                    firebaseApp = firebase.initializeApp(config);
+                    
+                    // Get services
+                    auth = firebase.auth();
+                    db = firebase.database();
+                    storage = firebase.storage();
+
+                    // Monitor auth state
+                    auth.onAuthStateChanged((user) => {
+                        if (user) {
+                            currentUser = user;
+                            showTimelinePage(user);
+                        } else {
+                            showLoginPage();
+                        }
+                    });
+
+                    updateConfigStatus(true);
+                }
+            } catch (error) {
+                console.error('Firebase init error:', error.message);
+                updateConfigStatus(false, error.message);
+            }
+        }
+
+        function updateConfigStatus(isReady, message = '') {
+            const status = document.getElementById('configStatus');
+            if (isReady) {
+                status.innerHTML = '<i class="fas fa-shield-alt" style="color: #28a745;"></i><span>✅ Sẵn sàng</span>';
+            } else {
+                if (ENCRYPTED_CONFIG === "U2FsdGVkX1+...") {
+                    status.innerHTML = '<i class="fas fa-exclamation-triangle" style="color: #ffc107;"></i><span>⚠️ Chưa cấu hình</span>';
+                } else {
+                    status.innerHTML = '<i class="fas fa-exclamation-circle" style="color: #dc3545;"></i><span>❌ ' + message + '</span>';
+                }
+            }
+        }
+
+        // ============ LOGIN ============
+        function showAlert(msg, type) {
+            const alert = document.getElementById('loginAlert');
+            alert.innerHTML = msg;
+            alert.className = `alert-login show alert-${type}`;
+            setTimeout(() => alert.classList.remove('show'), 5000);
+        }
+
+        document.getElementById('loginForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+            const btn = document.getElementById('loginBtn');
+
+            if (!firebaseApp) {
+                showAlert('❌ Firebase chưa cấu hình!', 'error');
+                return;
+            }
+
+            btn.disabled = true;
+            btn.innerHTML = '<span class="spinner-border"></span> Đang đăng nhập...';
+
+            try {
+                await auth.signInWithEmailAndPassword(email, password);
+                showAlert('✅ Đăng nhập thành công!', 'success');
+            } catch (error) {
+                let msg = '❌ ';
+                if (error.code === 'auth/user-not-found') msg += 'Tài khoản không tồn tại';
+                else if (error.code === 'auth/wrong-password') msg += 'Mật khẩu sai';
+                else msg += error.message;
+                showAlert(msg, 'error');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fas fa-sign-in-alt"></i> Đăng Nhập';
+            }
+        });
+
+        function resetPassword(e) {
+            e.preventDefault();
+            const email = prompt('Email:');
+            if (!email || !firebaseApp) return;
+            
+            auth.sendPasswordResetEmail(email).then(() => {
+                showAlert('✅ Hướng dẫn reset đã gửi', 'success');
+            }).catch(e => showAlert('❌ ' + e.message, 'error'));
+        }
+
+        function logout() {
+            auth.signOut().then(() => {
+                currentUser = null;
+                allEvents = [];
+                showLoginPage();
+                showAlert('✅ Đã đăng xuất', 'success');
+            });
+        }
+
+        // ============ PAGES ============
+        function showLoginPage() {
+            document.getElementById('loginPage').classList.remove('hidden');
+            document.getElementById('timelinePage').classList.add('hidden');
+        }
+
+        function showTimelinePage(user) {
+            document.getElementById('loginPage').classList.add('hidden');
+            document.getElementById('timelinePage').classList.remove('hidden');
+            loadUserProfile(user);
+            loadTimelineEvents(user.uid);
+        }
+
+        // ============ LOAD DATA ============
+        function loadUserProfile(user) {
+            db.ref('users/' + user.uid).once('value').then((snap) => {
+                const data = snap.val();
+                if (data) {
+                    document.getElementById('userName').textContent = data.name;
+                    document.getElementById('userAvatar').textContent = data.name.charAt(0).toUpperCase();
+                    document.getElementById('profileName').value = data.name;
+                    document.getElementById('profileEmail').value = data.email;
+                    document.getElementById('profileFamilyName').value = data.familyName;
+                    document.getElementById('familyTitle').textContent = data.familyName;
+                    document.getElementById('profileCreatedDate').value = new Date(data.createdAt).toLocaleDateString('vi-VN');
+                }
+            });
+        }
+
+        function loadTimelineEvents(userId) {
+            db.ref('timelines/' + userId).on('value', (snap) => {
+                allEvents = [];
+                const data = snap.val();
+                if (data) {
+                    Object.keys(data).forEach(key => {
+                        allEvents.push({ id: key, ...data[key] });
+                    });
+                    allEvents.sort((a, b) => new Date(b.date) - new Date(a.date));
+                }
+                renderTimeline();
+            });
+        }
+
+        function renderTimeline() {
+            const container = document.getElementById('timeline');
+            let filtered = allEvents;
+            
+            if (currentFilter !== 'all') {
+                filtered = allEvents.filter(e => {
+                    if (currentFilter === 'image') return e.mediaType && e.mediaType.startsWith('image');
+                    if (currentFilter === 'video') return e.mediaType && e.mediaType.startsWith('video');
+                    return true;
+                });
+            }
+
+            if (filtered.length === 0) {
+                container.innerHTML = '<div class="empty-state"><i class="fas fa-inbox"></i><h3>Chưa có sự kiện</h3></div>';
+                return;
+            }
+
+            container.innerHTML = filtered.map(e => `
+                <div class="timeline-item">
+                    <div class="timeline-marker"></div>
+                    <div class="timeline-content">
+                        <div class="timeline-date">
+                            <i class="fas fa-calendar"></i>
+                            ${new Date(e.date + 'T00:00:00').toLocaleDateString('vi-VN', { year: 'numeric', month: 'long', day: 'numeric' })}
+                        </div>
+                        <div class="timeline-title">${e.title}</div>
+                        ${e.description ? `<div class="timeline-description">${e.description}</div>` : ''}
+                        ${e.mediaUrl ? `<div class="media-gallery">
+                            ${e.mediaType && e.mediaType.startsWith('video') ? 
+                                `<div class="media-item" onclick="playVideo('${e.mediaUrl}')">
+                                    <video style="width:100%;height:100%;object-fit:cover;"><source src="${e.mediaUrl}"></video>
+                                    <div class="media-overlay"><i class="fas fa-play-circle"></i></div>
+                                </div>`
+                                : 
+                                `<div class="media-item" onclick="openLightbox('${e.mediaUrl}')">
+                                    <img src="${e.mediaUrl}" alt="${e.title}">
+                                    <div class="media-overlay"><i class="fas fa-search-plus"></i></div>
+                                </div>`
+                            }
+                        </div>` : ''}
+                        <button class="btn-delete" onclick="deleteEvent('${e.id}')"><i class="fas fa-trash"></i> Xóa</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function showStatus(msg, type = 'info') {
+            const div = document.createElement('div');
+            div.className = `alert alert-${type} alert-dismissible fade show`;
+            div.innerHTML = `${msg}<button type="button" class="btn-close" data-bs-dismiss="alert"></button>`;
+            document.getElementById('statusContainer').appendChild(div);
+            setTimeout(() => div.remove(), 5000);
+        }
+
+        // ============ UPLOAD ============
+        const fileArea = document.getElementById('fileUploadArea');
+        const fileInput = document.getElementById('fileInput');
+        const fileName = document.getElementById('fileName');
+        let selectedFile = null;
+
+        fileArea.addEventListener('click', () => fileInput.click());
+        fileInput.addEventListener('change', (e) => {
+            if (e.target.files[0]) {
+                selectedFile = e.target.files[0];
+                fileName.textContent = `✅ ${selectedFile.name}`;
+            }
+        });
+
+        fileArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            fileArea.classList.add('dragover');
+        });
+        fileArea.addEventListener('dragleave', () => fileArea.classList.remove('dragover'));
+        fileArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            fileArea.classList.remove('dragover');
+            fileInput.files = e.dataTransfer.files;
+            fileInput.dispatchEvent(new Event('change', { bubbles: true }));
+        });
+
+        async function uploadFile(userId, file) {
+            try {
+                const ref = storage.ref(`timelines/${userId}/${Date.now()}_${file.name}`);
+                const snap = await ref.put(file);
+                return await snap.ref.getDownloadURL();
+            } catch (e) {
+                showStatus('❌ Lỗi: ' + e.message, 'danger');
+                return null;
+            }
+        }
+
+        document.getElementById('uploadForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            if (!currentUser) {
+                showStatus('❌ Đăng nhập trước', 'danger');
+                return;
+            }
+
+            const title = document.getElementById('eventTitle').value;
+            const date = document.getElementById('eventDate').value;
+            const desc = document.getElementById('eventDescription').value;
+
+            if (!title || !date) {
+                showStatus('❌ Điền đầy đủ', 'danger');
+                return;
+            }
+
+            showStatus('⏳ Tải lên...', 'info');
+
+            try {
+                let url = '', type = '';
+                if (selectedFile) {
+                    url = await uploadFile(currentUser.uid, selectedFile);
+                    if (!url) return;
+                    type = selectedFile.type;
+                }
+
+                db.ref('timelines/' + currentUser.uid).push({
+                    title, description: desc, date, mediaUrl: url, mediaType: type,
+                    createdAt: new Date().toISOString()
+                });
+
+                showStatus('✅ Thêm thành công!', 'success');
+                document.getElementById('uploadForm').reset();
+                selectedFile = null;
+                fileName.textContent = '';
+                fileInput.value = '';
+            } catch (e) {
+                showStatus('❌ Lỗi: ' + e.message, 'danger');
+            }
+        });
+
+        function deleteEvent(id) {
+            if (confirm('Xóa?')) {
+                db.ref('timelines/' + currentUser.uid + '/' + id).remove()
+                    .then(() => showStatus('✅ Đã xóa', 'success'))
+                    .catch(e => showStatus('❌ ' + e.message, 'danger'));
+            }
+        }
+
+        function openLightbox(src) {
+            const modal = new bootstrap.Modal(document.getElementById('lightboxModal'));
+            document.getElementById('lightboxImage').src = src;
+            document.getElementById('lightboxImage').style.display = 'block';
+            document.getElementById('lightboxVideo').style.display = 'none';
+            modal.show();
+        }
+
+        function playVideo(src) {
+            const modal = new bootstrap.Modal(document.getElementById('lightboxModal'));
+            document.getElementById('lightboxVideo').src = src;
+            document.getElementById('lightboxVideo').style.display = 'block';
+            document.getElementById('lightboxImage').style.display = 'none';
+            modal.show();
+        }
+
+        // Filter
+        document.querySelectorAll('.filter-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+                currentFilter = this.dataset.filter;
+                renderTimeline();
+            });
+        });
+
+        // Default date
+        document.getElementById('eventDate').value = new Date().toISOString().split('T')[0];
+
+        // Start
+        document.addEventListener('DOMContentLoaded', initializeFirebase);
+    </script>
+</body>
+</html>
